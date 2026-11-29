@@ -71,8 +71,8 @@ function fungsiCreate(): void {
         return;
       }
 
-      const tersediaInput = readlineSync.question('Tersedia? (y/n): ').trim().toLowerCase();
-      const tersedia: boolean = tersediaInput === 'y';
+      const tersediaInput = readlineSync.question('Tersedia? (ya/tidak): ').trim().toLowerCase();
+      const tersedia: boolean = tersediaInput === 'ya';
 
       daftarProduk.push({ id, nama, kategori, ukuran, harga, stok, tersedia });
       console.log(' Data berhasil ditambahkan!');
