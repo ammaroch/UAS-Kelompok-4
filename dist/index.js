@@ -67,22 +67,22 @@ function mainMenu() {
         }
         switch (pilihanMenu) {
             case 1:
-                console.log('[TODO] Create');
+                console.log('[Sigma] Create');
                 break;
             case 2:
-                console.log('[TODO] Read');
+                console.log('[Sigma] Read');
                 break;
             case 3:
-                console.log('[TODO] Update');
+                console.log('[Sigma] Update');
                 break;
             case 4:
-                console.log('[TODO] Delete');
+                console.log('[Sigma] Delete');
                 break;
             case 5:
-                console.log('[TODO] Search');
+                console.log('[Sigma] Search');
                 break;
             case 6:
-                console.log('[TODO] Transaksi');
+                console.log('[Sigma] Transaksi');
                 break;
             case 7:
                 isRunning = false;
@@ -97,4 +97,5 @@ function mainMenu() {
 }
 console.log('Memulai Aplikasi...');
 mainMenu();
+console.log('Aplikasi telah berhenti.');
 //# sourceMappingURL=index.js.map
