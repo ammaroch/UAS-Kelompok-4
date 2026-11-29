@@ -33,79 +33,68 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-// Import modul readline untuk input/output di terminal Node.js
-const readline = __importStar(require("readline"));
-const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout
-});
-// Variabel untuk menjaga loop menu tetap berjalan
+const readlineSync = __importStar(require("readline-sync"));
+let daftarProduk = [];
 let isRunning = true;
-// --- FUNGSI-FUNGSI PLACEHOLDER (Isi sesuai logika masing-masing) ---
-const fungsiCreate = () => console.log(">> Menjalankan Fitur Create...");
-const fungsiRead = () => console.log(">> Menampilkan Data...");
-const fungsiUpdate = () => console.log(">> Menjalankan Fitur Update...");
-const fungsiDelete = () => console.log(">> Menjalankan Fitur Delete...");
-const fungsiSearch = () => console.log(">> Menjalankan Fitur Search...");
-const fungsiTransaksi = () => console.log(">> Menjalankan Fitur Transaksi...");
-// --- FUNGSI MENU UTAMA ---
-const tampilkanMenu = () => {
-    console.log("\n==============================");
-    console.log("       MENU UTAMA APLIKASI    ");
-    console.log("==============================");
-    console.log("1. Create (Tambah Data)");
-    console.log("2. Read (Lihat Data)");
-    console.log("3. Update (Ubah Data)");
-    console.log("4. Delete (Hapus Data)");
-    console.log("5. Search (Cari Data)");
-    console.log("6. Transaksi");
-    console.log("7. Keluar");
-    console.log("==============================");
-};
-// Fungsi utama yang akan dijalankan
-const mainMenu = () => {
-    if (!isRunning) {
-        rl.close();
-        return;
-    }
-    tampilkanMenu();
-    rl.question("Masukkan Pilihan Menu (1-7): ", (pilihan) => {
-        // Mengubah input string menjadi integer
-        const pilihanMenu = parseInt(pilihan);
-        // Percabangan menggunakan Switch-Case
+const NAMA_TOKO = 'TOKO PAKAIAN KELOMPOK 4';
+// === TAMPILAN MENU ===
+function tampilkanMenu() {
+    console.log('=============================================');
+    console.log(`     MENU UTAMA APLIKASI ${NAMA_TOKO}`);
+    console.log('=============================================');
+    console.log('1. Create  (Tambah Data)');
+    console.log('2. Read    (Lihat Data)');
+    console.log('3. Update  (Ubah Data)');
+    console.log('4. Delete  (Hapus Data)');
+    console.log('5. Search  (Cari Data)');
+    console.log('6. Transaksi Kasir');
+    console.log('7. Keluar');
+    console.log('=============================================');
+}
+// === MENU UTAMA ===
+function mainMenu() {
+    while (isRunning) {
+        tampilkanMenu();
+        const input = readlineSync.question('Masukkan Pilihan Menu (1-7): ').trim();
+        if (input === '') {
+            console.log('❌ Pilihan menu tidak valid.');
+            continue;
+        }
+        const pilihanMenu = parseInt(input, 10);
+        if (isNaN(pilihanMenu)) {
+            console.log('❌ Pilihan menu tidak valid.');
+            continue;
+        }
         switch (pilihanMenu) {
             case 1:
-                fungsiCreate();
+                console.log('[TODO] Create');
                 break;
             case 2:
-                fungsiRead();
+                console.log('[TODO] Read');
                 break;
             case 3:
-                fungsiUpdate();
+                console.log('[TODO] Update');
                 break;
             case 4:
-                fungsiDelete();
+                console.log('[TODO] Delete');
                 break;
             case 5:
-                fungsiSearch();
+                console.log('[TODO] Search');
                 break;
             case 6:
-                fungsiTransaksi();
+                console.log('[TODO] Transaksi');
                 break;
             case 7:
-                console.log("Terima kasih! Program selesai.");
-                isRunning = false; // Menghentikan Loop
+                isRunning = false;
+                console.log('Terima kasih! Program selesai.');
                 break;
             default:
-                // Jika input bukan 1-7
-                console.log("Pilihan tidak valid! Silakan coba lagi.");
-                break;
+                console.log('❌ Pilihan menu tidak valid. Silakan pilih 1-7.');
         }
-        // Memanggil ulang fungsi mainMenu untuk looping
-        mainMenu();
-    });
-};
-// Menjalankan program
-console.log("Memulai Aplikasi...");
+        if (isRunning)
+            readlineSync.question('\nTekan Enter untuk lanjut...');
+    }
+}
+console.log('Memulai Aplikasi...');
 mainMenu();
 //# sourceMappingURL=index.js.map
