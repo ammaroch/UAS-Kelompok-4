@@ -116,5 +116,6 @@ function mainMenu(): void {
   }
 }
 
+//loop utama
 console.log('Memulai Aplikasi...');
 mainMenu();
