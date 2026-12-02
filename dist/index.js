@@ -118,7 +118,7 @@ function fungsiRead() {
         const id = readlineSync.question('Masukkan ID produk: ').trim();
         const produk = cariProdukById(id);
         if (!produk) {
-            console.log('❌ ID tidak ditemukan.');
+            console.log(' ID tidak ditemukan.');
             return;
         }
         console.log('--- DETAIL PRODUK ---');
@@ -137,12 +137,12 @@ function mainMenu() {
         tampilkanMenu();
         const input = readlineSync.question('Masukkan Pilihan Menu (1-7): ').trim();
         if (input === '') {
-            console.log('❌ Pilihan menu tidak valid.');
+            console.log(' Pilihan menu tidak valid.');
             continue;
         }
         const pilihanMenu = parseInt(input, 10);
         if (isNaN(pilihanMenu)) {
-            console.log('❌ Pilihan menu tidak valid.');
+            console.log(' Pilihan menu tidak valid.');
             continue;
         }
         switch (pilihanMenu) {
@@ -166,10 +166,10 @@ function mainMenu() {
                 break;
             case 7:
                 isRunning = false;
-                console.log('Terima kasih! Program selesai.');
+                console.log('Terima kasih! Program telah selesai.');
                 break;
             default:
-                console.log('❌ Pilihan menu tidak valid. Silakan pilih 1-7.');
+                console.log(' Pilihan menu tidak valid. Silakan pilih 1-7.');
         }
         if (isRunning)
             readlineSync.question('\nTekan Enter untuk lanjut...');
