@@ -1,3 +1,0 @@
-import fs = require("fs");
-
-fs.readbd git

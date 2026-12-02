@@ -1,6 +1,5 @@
 import * as readlineSync from 'readline-sync';
 
-// === TIPE DATA & VARIABEL ===
 interface Produk {
   id: string;
   nama: string;
@@ -41,42 +40,79 @@ function fungsiCreate(): void {
 
   const id = readlineSync.question('ID Produk     : ').trim();
 
-  // NESTED IF 3 TINGKAT
   if (id === '') {
-    console.log(' ID tidak boleh kosong.');
+    console.log('❌ ID tidak boleh kosong.');
     return;
   } else {
     if (cariProdukById(id) !== undefined) {
-      console.log(' ID sudah terdaftar.');
+      console.log('❌ ID sudah terdaftar.');
       return;
     } else {
       const nama = readlineSync.question('Nama Produk   : ').trim();
-      if (nama === '') { console.log(' Nama tidak boleh kosong.'); return; }
+      if (nama === '') { console.log('❌ Nama tidak boleh kosong.'); return; }
 
       const kategori = readlineSync.question('Kategori      : ').trim();
-      if (kategori === '') { console.log(' Kategori tidak boleh kosong.'); return; }
+      if (kategori === '') { console.log('❌ Kategori tidak boleh kosong.'); return; }
 
       const ukuran = readlineSync.question('Ukuran        : ').trim();
-      if (ukuran === '') { console.log(' Ukuran tidak boleh kosong.'); return; }
+      if (ukuran === '') { console.log('❌ Ukuran tidak boleh kosong.'); return; }
 
       const harga = Number(readlineSync.question('Harga (Rp)    : ').trim());
       if (isNaN(harga) || harga < 0) {
-        console.log(' Harga harus angka dan tidak negatif.');
+        console.log('❌ Harga harus angka dan tidak negatif.');
         return;
       }
 
       const stok = Number(readlineSync.question('Stok          : ').trim());
       if (isNaN(stok) || stok < 0 || !Number.isInteger(stok)) {
-        console.log(' Stok harus bilangan bulat positif.');
+        console.log('❌ Stok harus bilangan bulat positif.');
         return;
       }
 
-      const tersediaInput = readlineSync.question('Tersedia? (ya/tidak): ').trim().toLowerCase();
-      const tersedia: boolean = tersediaInput === 'ya';
+      const tersediaInput = readlineSync.question('Tersedia? (y/n): ').trim().toLowerCase();
+      const tersedia: boolean = tersediaInput === 'y';
 
       daftarProduk.push({ id, nama, kategori, ukuran, harga, stok, tersedia });
-      console.log(' Data berhasil ditambahkan!');
+      console.log('✅ Data berhasil ditambahkan!');
     }
+  }
+}
+
+// === READ ===
+function fungsiRead(): void {
+  console.log('\n=== DAFTAR PRODUK ===');
+
+  if (daftarProduk.length === 0) {
+    console.log('⚠️  Data produk masih kosong.');
+    return;
+  }
+
+  daftarProduk.forEach((p, i) => {
+    console.log(
+      `${i + 1}. [${p.id}] ${p.nama} | ${p.kategori} | ${p.ukuran} | ` +
+      `Rp${p.harga.toLocaleString('id-ID')} | Stok: ${p.stok} | ` +
+      `${p.tersedia ? 'Tersedia' : 'Tidak'}`
+    );
+  });
+
+  const mauDetail = readlineSync.question('\nLihat detail berdasarkan ID? (y/n): ').trim().toLowerCase();
+  if (mauDetail === 'y') {
+    const id = readlineSync.question('Masukkan ID produk: ').trim();
+    const produk = cariProdukById(id);
+
+    if (!produk) {
+      console.log('❌ ID tidak ditemukan.');
+      return;
+    }
+
+    console.log('--- DETAIL PRODUK ---');
+    console.log(`ID        : ${produk.id}`);
+    console.log(`Nama      : ${produk.nama}`);
+    console.log(`Kategori  : ${produk.kategori}`);
+    console.log(`Ukuran    : ${produk.ukuran}`);
+    console.log(`Harga     : Rp${produk.harga.toLocaleString('id-ID')}`);
+    console.log(`Stok      : ${produk.stok}`);
+    console.log(`Tersedia  : ${produk.tersedia ? 'Ya' : 'Tidak'}`);
   }
 }
 
@@ -86,36 +122,29 @@ function mainMenu(): void {
     tampilkanMenu();
     const input = readlineSync.question('Masukkan Pilihan Menu (1-7): ').trim();
 
-    if (input === '') {
-      console.log(' Pilihan menu tidak valid.');
-      continue;
-    }
+    if (input === '') { console.log('❌ Pilihan menu tidak valid.'); continue; }
 
     const pilihanMenu = parseInt(input, 10);
-    if (isNaN(pilihanMenu)) {
-      console.log(' Pilihan menu tidak valid.');
-      continue;
-    }
+    if (isNaN(pilihanMenu)) { console.log('❌ Pilihan menu tidak valid.'); continue; }
 
     switch (pilihanMenu) {
       case 1: fungsiCreate(); break;
-      case 2: console.log('[SIGMA] Read');   break;
-      case 3: console.log('[SIGMA] Update'); break;
-      case 4: console.log('[SIGMA] Delete'); break;
-      case 5: console.log('[SIGMA] Search'); break;
-      case 6: console.log('[SIGMA] Transaksi'); break;
+      case 2: fungsiRead();   break;
+      case 3: console.log('[TODO] Update'); break;
+      case 4: console.log('[TODO] Delete'); break;
+      case 5: console.log('[TODO] Search'); break;
+      case 6: console.log('[TODO] Transaksi'); break;
       case 7:
         isRunning = false;
         console.log('Terima kasih! Program telah selesai.');
         break;
       default:
-        console.log(' Pilihan menu tidak valid. Silakan pilih 1-7.');
+        console.log('❌ Pilihan menu tidak valid. Silakan pilih 1-7.');
     }
 
     if (isRunning) readlineSync.question('\nTekan Enter untuk lanjut...');
   }
 }
 
-//loop utama
 console.log('Memulai Aplikasi...');
 mainMenu();
