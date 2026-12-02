@@ -95,7 +95,7 @@ function fungsiRead(): void {
     );
   });
 
-  const mauDetail = readlineSync.question('\nLihat detail berdasarkan ID? (y/n): ').trim().toLowerCase();
+  const mauDetail = readlineSync.question('\nLihat detail berdasarkan ID? (iya/tidak): ').trim().toLowerCase();
   if (mauDetail === 'y') {
     const id = readlineSync.question('Masukkan ID produk: ').trim();
     const produk = cariProdukById(id);
