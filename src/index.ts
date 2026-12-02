@@ -69,8 +69,8 @@ function fungsiCreate(): void {
         return;
       }
 
-      const tersediaInput = readlineSync.question('Tersedia? (y/n): ').trim().toLowerCase();
-      const tersedia: boolean = tersediaInput === 'y';
+      const tersediaInput = readlineSync.question('Tersedia? (iya/tidak): ').trim().toLowerCase();
+      const tersedia: boolean = tersediaInput === 'iya';
 
       daftarProduk.push({ id, nama, kategori, ukuran, harga, stok, tersedia });
       console.log('✅ Data berhasil ditambahkan!');
@@ -96,7 +96,7 @@ function fungsiRead(): void {
   });
 
   const mauDetail = readlineSync.question('\nLihat detail berdasarkan ID? (iya/tidak): ').trim().toLowerCase();
-  if (mauDetail === 'y') {
+  if (mauDetail === 'iya') {
     const id = readlineSync.question('Masukkan ID produk: ').trim();
     const produk = cariProdukById(id);
 
