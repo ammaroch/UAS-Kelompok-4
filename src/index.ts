@@ -106,7 +106,7 @@ function mainMenu(): void {
       case 6: console.log('[SIGMA] Transaksi'); break;
       case 7:
         isRunning = false;
-        console.log('Terima kasih! Program selesai.');
+        console.log('Terima kasih! Program telah selesai.');
         break;
       default:
         console.log(' Pilihan menu tidak valid. Silakan pilih 1-7.');
