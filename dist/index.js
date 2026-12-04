@@ -47,9 +47,9 @@ let daftarProduk = [
     },
     {
         id: 'P02',
-        nama: 'Celana Jeans Levi\'s',
+        nama: "Celana Jeans Levi's",
         kategori: 'Bawahan',
-        ukuran: 'XL',
+        ukuran: '32',
         harga: 350000,
         stok: 8,
         tersedia: true,
@@ -118,6 +118,7 @@ function fungsiCreate() {
     if (cariProdukById(id) !== undefined) {
         console.log('  ID sudah terdaftar.');
         return;
+      
     }
     const nama = readlineSync.question('Nama Produk   : ').trim();
     if (nama === '') {
@@ -129,6 +130,7 @@ function fungsiCreate() {
         console.log('  Kategori tidak boleh kosong.');
         return;
     }
+  
     const ukuran = readlineSync.question('Ukuran        : ').trim();
     if (ukuran === '') {
         console.log('  Ukuran tidak boleh kosong.');
@@ -163,6 +165,7 @@ function fungsiRead() {
         console.log('  ID tidak ditemukan.');
         return;
     }
+  
     console.log('--- DETAIL PRODUK ---');
     console.log(`ID        : ${produk.id}`);
     console.log(`Nama      : ${produk.nama}`);
@@ -175,6 +178,16 @@ function fungsiRead() {
 // === UPDATE ===
 function fungsiUpdate() {
     console.log('\n=== UBAH PRODUK ===');
+    // Tampilkan daftar ID yang tersedia (ringkas)
+    if (daftarProduk.length === 0) {
+        console.log('  Belum ada produk untuk diubah.');
+        return;
+    }
+    console.log('Daftar ID yang tersedia:');
+    daftarProduk.forEach((p) => {
+        console.log(`  - [${p.id}] ${p.nama}`);
+    });
+    console.log('');
     const id = readlineSync.question('Masukkan ID produk yang diubah: ').trim();
     const produk = cariProdukById(id);
     if (!produk) {
@@ -226,6 +239,36 @@ function fungsiUpdate() {
     }
     console.log('  Data berhasil diubah!');
 }
+// === DELETE ===
+function fungsiDelete() {
+    console.log('\n=== HAPUS PRODUK ===');
+    if (daftarProduk.length === 0) {
+        console.log('  Belum ada produk untuk dihapus.');
+        return;
+    }
+    console.log('Daftar ID yang tersedia:');
+    daftarProduk.forEach((p) => {
+        console.log(`  - [${p.id}] ${p.nama}`);
+    });
+    console.log('');
+    const id = readlineSync.question('Masukkan ID produk yang dihapus: ').trim();
+    const index = daftarProduk.findIndex((p) => p.id.toLowerCase() === id.toLowerCase());
+    if (index === -1) {
+        console.log('  ID tidak ditemukan.');
+        return;
+    }
+    const produk = daftarProduk[index];
+    console.log(`Produk ditemukan: [${produk.id}] ${produk.nama} | Rp${produk.harga.toLocaleString('id-ID')} | Stok: ${produk.stok}`);
+    const konfirmasi = readlineSync.question('Yakin hapus? (iya/tidak): ').trim().toLowerCase();
+    if (konfirmasi === 'iya' || konfirmasi === 'ya') {
+        daftarProduk.splice(index, 1);
+        console.log('  Data berhasil dihapus!');
+    }
+    else {
+        console.log('  Penghapusan dibatalkan.');
+    }
+}
+
 // === MENU UTAMA ===
 function mainMenu() {
     while (isRunning) {
@@ -251,7 +294,7 @@ function mainMenu() {
                 fungsiUpdate();
                 break;
             case 4:
-                console.log('[TODO] Delete');
+                fungsiDelete();
                 break;
             case 5:
                 console.log('[TODO] Search');
