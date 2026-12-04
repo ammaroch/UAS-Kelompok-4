@@ -69,8 +69,8 @@ function fungsiCreate(): void {
         return;
       }
 
-      const tersediaInput = readlineSync.question('Tersedia? (y/n): ').trim().toLowerCase();
-      const tersedia: boolean = tersediaInput === 'y';
+      const tersediaInput = readlineSync.question('Tersedia? (iya/tidak): ').trim().toLowerCase();
+      const tersedia: boolean = tersediaInput === 'iya';
 
       daftarProduk.push({ id, nama, kategori, ukuran, harga, stok, tersedia });
       console.log(' Data berhasil ditambahkan!');
@@ -95,8 +95,8 @@ function fungsiRead(): void {
     );
   });
 
-  const mauDetail = readlineSync.question('\nLihat detail berdasarkan ID? (y/n): ').trim().toLowerCase();
-  if (mauDetail === 'y') {
+  const mauDetail = readlineSync.question('\nLihat detail berdasarkan ID? (iya/tidak): ').trim().toLowerCase();
+  if (mauDetail === 'iya') {
     const id = readlineSync.question('Masukkan ID produk: ').trim();
     const produk = cariProdukById(id);
 
@@ -116,6 +116,50 @@ function fungsiRead(): void {
   }
 }
 
+// === UPDATE ===
+function fungsiUpdate(): void {
+  console.log('\n=== UBAH PRODUK ===');
+
+  const id = readlineSync.question('Masukkan ID produk yang diubah: ').trim();
+
+  const produk = cariProdukById(id);
+  if (!produk) {
+    console.log(' ID tidak ditemukan.');
+    return;
+  }
+
+  console.log(`Data lama: ${produk.nama} | Rp${produk.harga} | Stok ${produk.stok}`);
+  console.log('(Tekan Enter untuk melewati kolom)');
+
+  const namaBaru = readlineSync.question('Nama baru      : ').trim();
+  if (namaBaru !== '') produk.nama = namaBaru;
+
+  const hargaBaru = readlineSync.question('Harga baru     : ').trim();
+  if (hargaBaru !== '') {
+    const h = Number(hargaBaru);
+    if (isNaN(h) || h < 0) {
+      console.log(' Harga tidak valid, perubahan harga dibatalkan.');
+    } else {
+      produk.harga = h;
+    }
+  }
+
+  const stokBaru = readlineSync.question('Stok baru      : ').trim();
+  if (stokBaru !== '') {
+    const s = Number(stokBaru);
+    if (isNaN(s) || s < 0) {
+      console.log(' Stok tidak valid, perubahan stok dibatalkan.');
+    } else {
+      produk.stok = s;
+    }
+  }
+
+  const tersediaBaru = readlineSync.question('Tersedia (iya/tidak) : ').trim().toLowerCase();
+  if (tersediaBaru !== '') produk.tersedia = tersediaBaru === 'iya';
+
+  console.log(' Data berhasil diubah!');
+}
+
 // === MENU UTAMA ===
 function mainMenu(): void {
   while (isRunning) {
@@ -130,7 +174,7 @@ function mainMenu(): void {
     switch (pilihanMenu) {
       case 1: fungsiCreate(); break;
       case 2: fungsiRead();   break;
-      case 3: console.log('[TODO] Update'); break;
+      case 3: fungsiUpdate(); break;
       case 4: console.log('[TODO] Delete'); break;
       case 5: console.log('[TODO] Search'); break;
       case 6: console.log('[TODO] Transaksi'); break;
