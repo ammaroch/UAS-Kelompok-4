@@ -110,9 +110,20 @@ function fungsiCreate(): void {
   const ukuran = readlineSync.question('Ukuran        : ').trim();
   if (ukuran === '') { console.log('  Ukuran tidak boleh kosong.'); return; }
 
-  const harga = tanyaAngkaBulat('Harga (Rp)    : ');
-  const stok = tanyaAngkaBulat('Stok          : ');
-  const tersedia = tanyaBoolean('Tersedia? (iya/tidak): ');
+      const harga = Number(readlineSync.question('Harga (Rp)    : ').trim());
+      if (isNaN(harga) || harga < 0) {
+        console.log('❌ Harga harus angka dan tidak negatif.');
+        return;
+      }
+
+      const stok = Number(readlineSync.question('Stok          : ').trim());
+      if (isNaN(stok) || stok < 0 || !Number.isInteger(stok)) {
+        console.log('❌ Stok harus bilangan bulat positif.');
+        return;
+      }
+
+      const tersediaInput = readlineSync.question('Tersedia? (y/n): ').trim().toLowerCase();
+      const tersedia: boolean = tersediaInput === 'y';
 
   daftarProduk.push({ id, nama, kategori, ukuran, harga, stok, tersedia });
   console.log('  Data berhasil ditambahkan!');
@@ -135,18 +146,15 @@ function fungsiRead(): void {
     );
   });
 
-  const mauDetail = readlineSync.question('\nLihat detail berdasarkan ID? (iya/tidak): ').trim().toLowerCase();
-  if (mauDetail !== 'iya' && mauDetail !== 'ya') {
-    console.log('  (Tidak menampilkan detail)');
-    return;
-  }
+  const mauDetail = readlineSync.question('\nLihat detail berdasarkan ID? (y/n): ').trim().toLowerCase();
+  if (mauDetail === 'y') {
+    const id = readlineSync.question('Masukkan ID produk: ').trim();
+    const produk = cariProdukById(id);
 
-  const id = readlineSync.question('Masukkan ID produk: ').trim();
-  const produk = cariProdukById(id);
-  if (!produk) {
-    console.log('  ID tidak ditemukan.');
-    return;
-  }
+    if (!produk) {
+      console.log('❌ ID tidak ditemukan.');
+      return;
+    }
 
   console.log('--- DETAIL PRODUK ---');
   console.log(`ID        : ${produk.id}`);
