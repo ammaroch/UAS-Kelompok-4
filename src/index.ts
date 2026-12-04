@@ -114,6 +114,7 @@ function fungsiCreate(): void {
   const stok = tanyaAngkaBulat('Stok          : ');
   const tersedia = tanyaBoolean('Tersedia? (iya/tidak): ');
 
+
   daftarProduk.push({ id, nama, kategori, ukuran, harga, stok, tersedia });
   console.log('  Data berhasil ditambahkan!');
 }
@@ -253,6 +254,7 @@ function fungsiDelete(): void {
   const produk = daftarProduk[index]!;
   
   console.log(`Produk ditemukan: [${produk.id}] ${produk.nama} | Rp${produk.harga.toLocaleString('id-ID')} | Stok: ${produk.stok}`);
+
 
   const konfirmasi = readlineSync.question('Yakin hapus? (iya/tidak): ').trim().toLowerCase();
   if (konfirmasi === 'iya' || konfirmasi === 'ya') {
