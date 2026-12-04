@@ -23,9 +23,9 @@ let daftarProduk: Produk[] = [
   },
   {
     id: 'P02',
-    nama: 'Celana Jeans Levi\'s',
+    nama: "Celana Jeans Levi's",
     kategori: 'Bawahan',
-    ukuran: 'XL',
+    ukuran: '32',
     harga: 350000,
     stok: 8,
     tersedia: true,
@@ -110,9 +110,20 @@ function fungsiCreate(): void {
   const ukuran = readlineSync.question('Ukuran        : ').trim();
   if (ukuran === '') { console.log('  Ukuran tidak boleh kosong.'); return; }
 
-  const harga = tanyaAngkaBulat('Harga (Rp)    : ');
-  const stok = tanyaAngkaBulat('Stok          : ');
-  const tersedia = tanyaBoolean('Tersedia? (iya/tidak): ');
+      const harga = Number(readlineSync.question('Harga (Rp)    : ').trim());
+      if (isNaN(harga) || harga < 0) {
+        console.log('❌ Harga harus angka dan tidak negatif.');
+        return;
+      }
+
+      const stok = Number(readlineSync.question('Stok          : ').trim());
+      if (isNaN(stok) || stok < 0 || !Number.isInteger(stok)) {
+        console.log('❌ Stok harus bilangan bulat positif.');
+        return;
+      }
+
+      const tersediaInput = readlineSync.question('Tersedia? (y/n): ').trim().toLowerCase();
+      const tersedia: boolean = tersediaInput === 'y';
 
   daftarProduk.push({ id, nama, kategori, ukuran, harga, stok, tersedia });
   console.log('  Data berhasil ditambahkan!');
@@ -135,18 +146,15 @@ function fungsiRead(): void {
     );
   });
 
-  const mauDetail = readlineSync.question('\nLihat detail berdasarkan ID? (iya/tidak): ').trim().toLowerCase();
-  if (mauDetail !== 'iya' && mauDetail !== 'ya') {
-    console.log('  (Tidak menampilkan detail)');
-    return;
-  }
+  const mauDetail = readlineSync.question('\nLihat detail berdasarkan ID? (y/n): ').trim().toLowerCase();
+  if (mauDetail === 'y') {
+    const id = readlineSync.question('Masukkan ID produk: ').trim();
+    const produk = cariProdukById(id);
 
-  const id = readlineSync.question('Masukkan ID produk: ').trim();
-  const produk = cariProdukById(id);
-  if (!produk) {
-    console.log('  ID tidak ditemukan.');
-    return;
-  }
+    if (!produk) {
+      console.log('❌ ID tidak ditemukan.');
+      return;
+    }
 
   console.log('--- DETAIL PRODUK ---');
   console.log(`ID        : ${produk.id}`);
@@ -161,6 +169,18 @@ function fungsiRead(): void {
 // === UPDATE ===
 function fungsiUpdate(): void {
   console.log('\n=== UBAH PRODUK ===');
+
+  // Tampilkan daftar ID yang tersedia (ringkas)
+  if (daftarProduk.length === 0) {
+    console.log('  Belum ada produk untuk diubah.');
+    return;
+  }
+
+  console.log('Daftar ID yang tersedia:');
+  daftarProduk.forEach((p) => {
+    console.log(`  - [${p.id}] ${p.nama}`);
+  });
+  console.log('');
 
   const id = readlineSync.question('Masukkan ID produk yang diubah: ').trim();
   const produk = cariProdukById(id);
@@ -214,6 +234,42 @@ function fungsiUpdate(): void {
 
   console.log('  Data berhasil diubah!');
 }
+// === DELETE ===
+function fungsiDelete(): void {
+  console.log('\n=== HAPUS PRODUK ===');
+
+  if (daftarProduk.length === 0) {
+    console.log('  Belum ada produk untuk dihapus.');
+    return;
+  }
+
+  console.log('Daftar ID yang tersedia:');
+  daftarProduk.forEach((p) => {
+    console.log(`  - [${p.id}] ${p.nama}`);
+  });
+  console.log('');
+
+  const id = readlineSync.question('Masukkan ID produk yang dihapus: ').trim();
+  const index = daftarProduk.findIndex((p) => p.id.toLowerCase() === id.toLowerCase());
+
+  if (index === -1) {
+    console.log('  ID tidak ditemukan.');
+    return;
+  }
+
+  // Tambahkan tanda seru (!) di sini
+  const produk = daftarProduk[index]!;
+  
+  console.log(`Produk ditemukan: [${produk.id}] ${produk.nama} | Rp${produk.harga.toLocaleString('id-ID')} | Stok: ${produk.stok}`);
+
+  const konfirmasi = readlineSync.question('Yakin hapus? (iya/tidak): ').trim().toLowerCase();
+  if (konfirmasi === 'iya' || konfirmasi === 'ya') {
+    daftarProduk.splice(index, 1);
+    console.log('  Data berhasil dihapus!');
+  } else {
+    console.log('  Penghapusan dibatalkan.');
+  }
+}
 
 // === MENU UTAMA ===
 function mainMenu(): void {
@@ -236,7 +292,7 @@ function mainMenu(): void {
       case 1: fungsiCreate(); break;
       case 2: fungsiRead(); break;
       case 3: fungsiUpdate(); break;
-      case 4: console.log('[TODO] Delete'); break;
+      case 4: fungsiDelete(); break;
       case 5: console.log('[TODO] Search'); break;
       case 6: console.log('[TODO] Transaksi'); break;
       case 7:
