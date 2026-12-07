@@ -266,6 +266,7 @@ function fungsiDelete() {
         console.log('  Penghapusan dibatalkan.');
     }
 }
+
 // === SEARCH ===
 function fungsiSearch() {
     console.log('\n=== CARI PRODUK ===');
@@ -411,6 +412,7 @@ function fungsiTransaksi() {
     console.log('=============================================');
     console.log('        Terima kasih sudah berbelanja!');
 }
+
 // === MENU UTAMA ===
 function mainMenu() {
     while (isRunning) {
