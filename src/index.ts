@@ -1,5 +1,8 @@
 import * as readlineSync from 'readline-sync';
 
+// ============================================================
+// [TIPE DATA & VARIABEL]
+// ============================================================
 interface Produk {
   id: string;
   nama: string;
@@ -10,7 +13,14 @@ interface Produk {
   tersedia: boolean;
 }
 
-// === 3 PRODUK LOKAL YANG SUDAH DITAMBAHKAN ===
+interface ItemKeranjang {
+  produk: Produk;
+  jumlah: number;
+}
+
+// ============================================================
+// [SEED DATA — 5 PRODUK]
+// ============================================================
 let daftarProduk: Produk[] = [
   {
     id: 'P01',
@@ -39,17 +49,48 @@ let daftarProduk: Produk[] = [
     stok: 5,
     tersedia: false,
   },
+  {
+    id: 'P04',
+    nama: 'Kaos Polos Cotton',
+    kategori: 'Atasan',
+    ukuran: 'M',
+    harga: 75000,
+    stok: 20,
+    tersedia: true,
+  },
+  {
+    id: 'P05',
+    nama: 'Rok Plisket',
+    kategori: 'Bawahan',
+    ukuran: 'S',
+    harga: 125000,
+    stok: 12,
+    tersedia: true,
+  },
 ];
 
 let isRunning: boolean = true;
 const NAMA_TOKO: string = 'TOKO PAKAIAN KELOMPOK 4';
 
-// === FUNGSI BANTU ===
+// ============================================================
+// [MAP MEMBER]
+// ============================================================
+const memberMap: Map<string, boolean> = new Map();
+memberMap.set('budi', true);
+memberMap.set('sari', true);
+memberMap.set('andi', true);
+
+function cekMember(nama: string): boolean {
+  return memberMap.has(nama.toLowerCase());
+}
+
+// ============================================================
+// [FUNGSI BANTU]
+// ============================================================
 function cariProdukById(id: string): Produk | undefined {
   return daftarProduk.find((p) => p.id.toLowerCase() === id.toLowerCase());
 }
 
-// Validasi input boolean yang konsisten
 function tanyaBoolean(prompt: string): boolean {
   while (true) {
     const ans = readlineSync.question(prompt).trim().toLowerCase();
@@ -59,7 +100,6 @@ function tanyaBoolean(prompt: string): boolean {
   }
 }
 
-// Validasi angka bulat >= 0
 function tanyaAngkaBulat(prompt: string): number {
   while (true) {
     const input = readlineSync.question(prompt).trim();
@@ -72,7 +112,9 @@ function tanyaAngkaBulat(prompt: string): number {
   }
 }
 
-// === TAMPILAN MENU ===
+// ============================================================
+// [TAMPILAN MENU]
+// ============================================================
 function tampilkanMenu(): void {
   console.log('=============================================');
   console.log(`     MENU UTAMA APLIKASI ${NAMA_TOKO}`);
@@ -87,7 +129,9 @@ function tampilkanMenu(): void {
   console.log('=============================================');
 }
 
-// === CREATE ===
+// ============================================================
+// [CREATE]
+// ============================================================
 function fungsiCreate(): void {
   console.log('\n=== TAMBAH PRODUK BARU ===');
 
@@ -102,24 +146,34 @@ function fungsiCreate(): void {
   }
 
   const nama = readlineSync.question('Nama Produk   : ').trim();
-  if (nama === '') { console.log('  Nama tidak boleh kosong.'); return; }
+  if (nama === '') {
+    console.log('  Nama tidak boleh kosong.');
+    return;
+  }
 
   const kategori = readlineSync.question('Kategori      : ').trim();
-  if (kategori === '') { console.log('  Kategori tidak boleh kosong.'); return; }
+  if (kategori === '') {
+    console.log('  Kategori tidak boleh kosong.');
+    return;
+  }
 
   const ukuran = readlineSync.question('Ukuran        : ').trim();
-  if (ukuran === '') { console.log('  Ukuran tidak boleh kosong.'); return; }
+  if (ukuran === '') {
+    console.log('  Ukuran tidak boleh kosong.');
+    return;
+  }
 
   const harga = tanyaAngkaBulat('Harga (Rp)    : ');
   const stok = tanyaAngkaBulat('Stok          : ');
   const tersedia = tanyaBoolean('Tersedia? (iya/tidak): ');
 
-
   daftarProduk.push({ id, nama, kategori, ukuran, harga, stok, tersedia });
   console.log('  Data berhasil ditambahkan!');
 }
 
-// === READ ===
+// ============================================================
+// [READ]
+// ============================================================
 function fungsiRead(): void {
   console.log('\n=== DAFTAR PRODUK ===');
 
@@ -131,12 +185,15 @@ function fungsiRead(): void {
   daftarProduk.forEach((p, i) => {
     console.log(
       `${i + 1}. [${p.id}] ${p.nama} | ${p.kategori} | ${p.ukuran} | ` +
-      `Rp${p.harga.toLocaleString('id-ID')} | Stok: ${p.stok} | ` +
-      `${p.tersedia ? 'Tersedia' : 'Tidak'}`
+        `Rp${p.harga.toLocaleString('id-ID')} | Stok: ${p.stok} | ` +
+        `${p.tersedia ? 'Tersedia' : 'Tidak'}`
     );
   });
 
-  const mauDetail = readlineSync.question('\nLihat detail berdasarkan ID? (iya/tidak): ').trim().toLowerCase();
+  const mauDetail = readlineSync
+    .question('\nLihat detail berdasarkan ID? (iya/tidak): ')
+    .trim()
+    .toLowerCase();
   if (mauDetail !== 'iya' && mauDetail !== 'ya') {
     console.log('  (Tidak menampilkan detail)');
     return;
@@ -159,11 +216,12 @@ function fungsiRead(): void {
   console.log(`Tersedia  : ${produk.tersedia ? 'Ya' : 'Tidak'}`);
 }
 
-// === UPDATE ===
+// ============================================================
+// [UPDATE]
+// ============================================================
 function fungsiUpdate(): void {
   console.log('\n=== UBAH PRODUK ===');
 
-  // Tampilkan daftar ID yang tersedia (ringkas)
   if (daftarProduk.length === 0) {
     console.log('  Belum ada produk untuk diubah.');
     return;
@@ -214,7 +272,10 @@ function fungsiUpdate(): void {
     }
   }
 
-  const tersediaBaru = readlineSync.question('Tersedia (iya/tidak) : ').trim().toLowerCase();
+  const tersediaBaru = readlineSync
+    .question('Tersedia (iya/tidak) : ')
+    .trim()
+    .toLowerCase();
   if (tersediaBaru !== '') {
     if (tersediaBaru === 'iya' || tersediaBaru === 'ya') {
       produk.tersedia = true;
@@ -227,7 +288,10 @@ function fungsiUpdate(): void {
 
   console.log('  Data berhasil diubah!');
 }
-// === DELETE ===
+
+// ============================================================
+// [DELETE]
+// ============================================================
 function fungsiDelete(): void {
   console.log('\n=== HAPUS PRODUK ===');
 
@@ -243,20 +307,25 @@ function fungsiDelete(): void {
   console.log('');
 
   const id = readlineSync.question('Masukkan ID produk yang dihapus: ').trim();
-  const index = daftarProduk.findIndex((p) => p.id.toLowerCase() === id.toLowerCase());
+  const index = daftarProduk.findIndex(
+    (p) => p.id.toLowerCase() === id.toLowerCase()
+  );
 
   if (index === -1) {
     console.log('  ID tidak ditemukan.');
     return;
   }
 
-  // Tambahkan tanda seru (!) di sini
   const produk = daftarProduk[index]!;
-  
-  console.log(`Produk ditemukan: [${produk.id}] ${produk.nama} | Rp${produk.harga.toLocaleString('id-ID')} | Stok: ${produk.stok}`);
+  console.log(
+    `Produk ditemukan: [${produk.id}] ${produk.nama} | Rp${produk.harga.toLocaleString('id-ID')} | Stok: ${produk.stok}`
+  );
 
+  const konfirmasi = readlineSync
+    .question('Yakin hapus? (iya/tidak): ')
+    .trim()
+    .toLowerCase();
 
-  const konfirmasi = readlineSync.question('Yakin hapus? (iya/tidak): ').trim().toLowerCase();
   if (konfirmasi === 'iya' || konfirmasi === 'ya') {
     daftarProduk.splice(index, 1);
     console.log('  Data berhasil dihapus!');
@@ -265,19 +334,25 @@ function fungsiDelete(): void {
   }
 }
 
-// === SEARCH ===
+// ============================================================
+// [SEARCH — memakai for...of]
+// ============================================================
 function fungsiSearch(): void {
   console.log('\n=== CARI PRODUK ===');
 
-  const keyword = readlineSync.question('Masukkan nama / kategori: ').trim().toLowerCase();
+  const keyword = readlineSync
+    .question('Masukkan nama / kategori: ')
+    .trim()
+    .toLowerCase();
   if (keyword === '') {
     console.log('  Kata kunci tidak boleh kosong.');
     return;
   }
 
-  const hasil = daftarProduk.filter((p) =>
-    p.nama.toLowerCase().includes(keyword) ||
-    p.kategori.toLowerCase().includes(keyword)
+  const hasil = daftarProduk.filter(
+    (p) =>
+      p.nama.toLowerCase().includes(keyword) ||
+      p.kategori.toLowerCase().includes(keyword)
   );
 
   if (hasil.length === 0) {
@@ -286,22 +361,21 @@ function fungsiSearch(): void {
   }
 
   console.log(`Ditemukan ${hasil.length} produk:`);
-  hasil.forEach((p, i) => {
+  // for...of untuk memenuhi ketentuan pengulangan
+  let no = 1;
+  for (const p of hasil) {
     console.log(
-      `${i + 1}. [${p.id}] ${p.nama} | ${p.kategori} | ${p.ukuran} | ` +
-      `Rp${p.harga.toLocaleString('id-ID')} | Stok: ${p.stok} | ` +
-      `${p.tersedia ? 'Tersedia' : 'Tidak'}`
+      `${no}. [${p.id}] ${p.nama} | ${p.kategori} | ${p.ukuran} | ` +
+        `Rp${p.harga.toLocaleString('id-ID')} | Stok: ${p.stok} | ` +
+        `${p.tersedia ? 'Tersedia' : 'Tidak'}`
     );
-  });
+    no++;
+  }
 }
 
-// === TRANSAKSI ===
-interface ItemKeranjang {
-  produk: Produk;
-  jumlah: number;
-}
-
-// Diskon otomatis berdasarkan total belanja (hasilnya dalam persen)
+// ============================================================
+// [TRANSAKSI]
+// ============================================================
 function hitungDiskon(total: number): number {
   if (total >= 500000) return 10;
   if (total >= 250000) return 5;
@@ -322,14 +396,15 @@ function fungsiTransaksi(): void {
   daftarProduk.forEach((p) => {
     console.log(
       `  - [${p.id}] ${p.nama} | ${p.ukuran} | ` +
-      `Rp${p.harga.toLocaleString('id-ID')} | Stok: ${p.stok} | ` +
-      `${p.tersedia ? 'Tersedia' : 'Tidak tersedia'}`
+        `Rp${p.harga.toLocaleString('id-ID')} | Stok: ${p.stok} | ` +
+        `${p.tersedia ? 'Tersedia' : 'Tidak tersedia'}`
     );
   });
-  console.log('\nDiskon: belanja min. Rp250.000 dapat 5%, min. Rp500.000 dapat 10%');
+  console.log(
+    '\nDiskon: belanja min. Rp250.000 dapat 5%, min. Rp500.000 dapat 10%'
+  );
   console.log('(Kosongkan ID jika sudah selesai memilih)\n');
 
-  // Pilih produk sampai kasir mengosongkan ID
   while (true) {
     const id = readlineSync.question('ID produk : ').trim();
     if (id === '') break;
@@ -348,7 +423,6 @@ function fungsiTransaksi(): void {
       continue;
     }
 
-    // Hitung sisa stok setelah dikurangi yang sudah ada di keranjang
     const item = keranjang.find((k) => k.produk.id === produk.id);
     const sudahDiKeranjang = item ? item.jumlah : 0;
     const sisa = produk.stok - sudahDiKeranjang;
@@ -380,7 +454,6 @@ function fungsiTransaksi(): void {
     return;
   }
 
-  // Hitung total dan diskon
   let total = 0;
   keranjang.forEach((k) => {
     total += k.produk.harga * k.jumlah;
@@ -400,6 +473,18 @@ function fungsiTransaksi(): void {
   console.log(`Diskon ${persen}% : -Rp${potongan.toLocaleString('id-ID')}`);
   console.log(`Total Bayar: Rp${totalAkhir.toLocaleString('id-ID')}`);
 
+  // === CEK MEMBER (pakai Map.has) ===
+  const namaPelanggan = readlineSync
+    .question('\nNama pelanggan (Enter untuk non-member): ')
+    .trim();
+  if (namaPelanggan !== '') {
+    if (cekMember(namaPelanggan)) {
+      console.log(`  ✅ ${namaPelanggan} terdaftar sebagai member.`);
+    } else {
+      console.log(`  ℹ️  ${namaPelanggan} bukan member.`);
+    }
+  }
+
   // Pembayaran
   let bayar = 0;
   while (true) {
@@ -409,19 +494,19 @@ function fungsiTransaksi(): void {
       return;
     }
     if (bayar < totalAkhir) {
-      console.log(`  Uang kurang Rp${(totalAkhir - bayar).toLocaleString('id-ID')}.`);
+      console.log(
+        `  Uang kurang Rp${(totalAkhir - bayar).toLocaleString('id-ID')}.`
+      );
       continue;
     }
     break;
   }
   const kembalian = bayar - totalAkhir;
 
-  // Kurangi stok setelah pembayaran berhasil
   keranjang.forEach((k) => {
     k.produk.stok -= k.jumlah;
   });
 
-  // Cetak struk
   console.log('\n=============================================');
   console.log(`          ${NAMA_TOKO}`);
   console.log(`          ${new Date().toLocaleString('id-ID')}`);
@@ -443,7 +528,9 @@ function fungsiTransaksi(): void {
   console.log('        Terima kasih sudah berbelanja!');
 }
 
-// === MENU UTAMA ===
+// ============================================================
+// [MENU UTAMA]
+// ============================================================
 function mainMenu(): void {
   while (isRunning) {
     tampilkanMenu();
@@ -461,12 +548,24 @@ function mainMenu(): void {
     }
 
     switch (pilihanMenu) {
-      case 1: fungsiCreate(); break;
-      case 2: fungsiRead(); break;
-      case 3: fungsiUpdate(); break;
-      case 4: fungsiDelete(); break;
-      case 5: fungsiSearch(); break;
-      case 6: fungsiTransaksi(); break;
+      case 1:
+        fungsiCreate();
+        break;
+      case 2:
+        fungsiRead();
+        break;
+      case 3:
+        fungsiUpdate();
+        break;
+      case 4:
+        fungsiDelete();
+        break;
+      case 5:
+        fungsiSearch();
+        break;
+      case 6:
+        fungsiTransaksi();
+        break;
       case 7:
         isRunning = false;
         console.log('Terima kasih! Program telah selesai.');
