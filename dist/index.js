@@ -266,6 +266,153 @@ function fungsiDelete() {
         console.log('  Penghapusan dibatalkan.');
     }
 }
+
+// === SEARCH ===
+function fungsiSearch() {
+    console.log('\n=== CARI PRODUK ===');
+    const keyword = readlineSync.question('Masukkan nama / kategori: ').trim().toLowerCase();
+    if (keyword === '') {
+        console.log('  Kata kunci tidak boleh kosong.');
+        return;
+    }
+    const hasil = daftarProduk.filter((p) => p.nama.toLowerCase().includes(keyword) ||
+        p.kategori.toLowerCase().includes(keyword));
+    if (hasil.length === 0) {
+        console.log('  Produk tidak ditemukan.');
+        return;
+    }
+    console.log(`Ditemukan ${hasil.length} produk:`);
+    hasil.forEach((p, i) => {
+        console.log(`${i + 1}. [${p.id}] ${p.nama} | ${p.kategori} | ${p.ukuran} | ` +
+            `Rp${p.harga.toLocaleString('id-ID')} | Stok: ${p.stok} | ` +
+            `${p.tersedia ? 'Tersedia' : 'Tidak'}`);
+    });
+}
+// Diskon otomatis berdasarkan total belanja (hasilnya dalam persen)
+function hitungDiskon(total) {
+    if (total >= 500000)
+        return 10;
+    if (total >= 250000)
+        return 5;
+    return 0;
+}
+function fungsiTransaksi() {
+    console.log('\n=== TRANSAKSI KASIR ===');
+    if (daftarProduk.length === 0) {
+        console.log('  Belum ada produk untuk dijual.');
+        return;
+    }
+    const keranjang = [];
+    console.log('Daftar produk:');
+    daftarProduk.forEach((p) => {
+        console.log(`  - [${p.id}] ${p.nama} | ${p.ukuran} | ` +
+            `Rp${p.harga.toLocaleString('id-ID')} | Stok: ${p.stok} | ` +
+            `${p.tersedia ? 'Tersedia' : 'Tidak tersedia'}`);
+    });
+    console.log('\nDiskon: belanja min. Rp250.000 dapat 5%, min. Rp500.000 dapat 10%');
+    console.log('(Kosongkan ID jika sudah selesai memilih)\n');
+    // Pilih produk sampai kasir mengosongkan ID
+    while (true) {
+        const id = readlineSync.question('ID produk : ').trim();
+        if (id === '')
+            break;
+        const produk = cariProdukById(id);
+        if (!produk) {
+            console.log('  ID tidak ditemukan.');
+            continue;
+        }
+        if (!produk.tersedia) {
+            console.log('  Produk ini ditandai tidak tersedia (ubah lewat menu Update).');
+            continue;
+        }
+        if (produk.stok === 0) {
+            console.log('  Stok produk ini habis.');
+            continue;
+        }
+        // Hitung sisa stok setelah dikurangi yang sudah ada di keranjang
+        const item = keranjang.find((k) => k.produk.id === produk.id);
+        const sudahDiKeranjang = item ? item.jumlah : 0;
+        const sisa = produk.stok - sudahDiKeranjang;
+        if (sisa <= 0) {
+            console.log('  Semua stok produk ini sudah ada di keranjang.');
+            continue;
+        }
+        const jumlah = tanyaAngkaBulat(`Jumlah (maks ${sisa}) : `);
+        if (jumlah === 0) {
+            console.log('  Jumlah harus lebih dari 0.');
+            continue;
+        }
+        if (jumlah > sisa) {
+            console.log(`  Stok tidak cukup, sisa ${sisa}.`);
+            continue;
+        }
+        if (item) {
+            item.jumlah += jumlah;
+        }
+        else {
+            keranjang.push({ produk, jumlah });
+        }
+        console.log(`  ${produk.nama} x${jumlah} masuk keranjang.`);
+    }
+    if (keranjang.length === 0) {
+        console.log('  Keranjang kosong, transaksi dibatalkan.');
+        return;
+    }
+    // Hitung total dan diskon
+    let total = 0;
+    keranjang.forEach((k) => {
+        total += k.produk.harga * k.jumlah;
+    });
+    const persen = hitungDiskon(total);
+    const potongan = Math.round((total * persen) / 100);
+    const totalAkhir = total - potongan;
+    console.log('\n--- RINGKASAN BELANJA ---');
+    keranjang.forEach((k, i) => {
+        const subtotal = k.produk.harga * k.jumlah;
+        console.log(`${i + 1}. ${k.produk.nama} x${k.jumlah} = Rp${subtotal.toLocaleString('id-ID')}`);
+    });
+    console.log(`Total      : Rp${total.toLocaleString('id-ID')}`);
+    console.log(`Diskon ${persen}% : -Rp${potongan.toLocaleString('id-ID')}`);
+    console.log(`Total Bayar: Rp${totalAkhir.toLocaleString('id-ID')}`);
+    // Pembayaran
+    let bayar = 0;
+    while (true) {
+        bayar = tanyaAngkaBulat('\nUang bayar (Rp, isi 0 untuk batal): ');
+        if (bayar === 0) {
+            console.log('  Transaksi dibatalkan.');
+            return;
+        }
+        if (bayar < totalAkhir) {
+            console.log(`  Uang kurang Rp${(totalAkhir - bayar).toLocaleString('id-ID')}.`);
+            continue;
+        }
+        break;
+    }
+    const kembalian = bayar - totalAkhir;
+    // Kurangi stok setelah pembayaran berhasil
+    keranjang.forEach((k) => {
+        k.produk.stok -= k.jumlah;
+    });
+    // Cetak struk
+    console.log('\n=============================================');
+    console.log(`          ${NAMA_TOKO}`);
+    console.log(`          ${new Date().toLocaleString('id-ID')}`);
+    console.log('=============================================');
+    keranjang.forEach((k) => {
+        const subtotal = k.produk.harga * k.jumlah;
+        console.log(`${k.produk.nama}`);
+        console.log(`  ${k.jumlah} x Rp${k.produk.harga.toLocaleString('id-ID')} = Rp${subtotal.toLocaleString('id-ID')}`);
+    });
+    console.log('---------------------------------------------');
+    console.log(`Total      : Rp${total.toLocaleString('id-ID')}`);
+    console.log(`Diskon ${persen}% : -Rp${potongan.toLocaleString('id-ID')}`);
+    console.log(`Total Bayar: Rp${totalAkhir.toLocaleString('id-ID')}`);
+    console.log(`Bayar      : Rp${bayar.toLocaleString('id-ID')}`);
+    console.log(`Kembalian  : Rp${kembalian.toLocaleString('id-ID')}`);
+    console.log('=============================================');
+    console.log('        Terima kasih sudah berbelanja!');
+}
+
 // === MENU UTAMA ===
 function mainMenu() {
     while (isRunning) {
@@ -294,10 +441,10 @@ function mainMenu() {
                 fungsiDelete();
                 break;
             case 5:
-                console.log('[TODO] Search');
+                fungsiSearch();
                 break;
             case 6:
-                console.log('[TODO] Transaksi');
+                fungsiTransaksi();
                 break;
             case 7:
                 isRunning = false;
