@@ -328,6 +328,7 @@ function main() {
                 fungsiSearch();
                 break;
             case '6':
+
                 fungsiTransaksi();
                 break;
             case '7':
