@@ -118,7 +118,6 @@ function fungsiCreate() {
     if (cariProdukById(id) !== undefined) {
         console.log('  ID sudah terdaftar.');
         return;
-      
     }
     const nama = readlineSync.question('Nama Produk   : ').trim();
     if (nama === '') {
@@ -130,7 +129,6 @@ function fungsiCreate() {
         console.log('  Kategori tidak boleh kosong.');
         return;
     }
-  
     const ukuran = readlineSync.question('Ukuran        : ').trim();
     if (ukuran === '') {
         console.log('  Ukuran tidak boleh kosong.');
@@ -165,7 +163,6 @@ function fungsiRead() {
         console.log('  ID tidak ditemukan.');
         return;
     }
-  
     console.log('--- DETAIL PRODUK ---');
     console.log(`ID        : ${produk.id}`);
     console.log(`Nama      : ${produk.nama}`);
@@ -257,6 +254,7 @@ function fungsiDelete() {
         console.log('  ID tidak ditemukan.');
         return;
     }
+    // Tambahkan tanda seru (!) di sini
     const produk = daftarProduk[index];
     console.log(`Produk ditemukan: [${produk.id}] ${produk.nama} | Rp${produk.harga.toLocaleString('id-ID')} | Stok: ${produk.stok}`);
     const konfirmasi = readlineSync.question('Yakin hapus? (iya/tidak): ').trim().toLowerCase();
@@ -268,7 +266,6 @@ function fungsiDelete() {
         console.log('  Penghapusan dibatalkan.');
     }
 }
-
 // === MENU UTAMA ===
 function mainMenu() {
     while (isRunning) {
