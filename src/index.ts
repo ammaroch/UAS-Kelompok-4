@@ -25,12 +25,6 @@ let daftarProduk: Produk[] = [
 let isRunning: boolean = true;
 const NAMA_TOKO: string = 'TOKO PAKAIAN KELOMPOK 4';
 
-// MAP untuk data member
-const memberMap: Map<string, boolean> = new Map();
-memberMap.set('ammar', true);
-memberMap.set('daffa', true);
-memberMap.set('mozza', true);
-
 // ==========================================
 // 2. FUNGSI BANTU
 // ==========================================
@@ -215,7 +209,7 @@ function fungsiSearch(): void {
 }
 
 // ==========================================
-// 8. FITUR TRANSAKSI KASIR (DIPERBARUI)
+// 8. FITUR TRANSAKSI KASIR (TANPA MEMBERMAP)
 // ==========================================
 function fungsiTransaksi(): void {
   console.log('\n--- TRANSAKSI KASIR ---');
@@ -255,9 +249,10 @@ function fungsiTransaksi(): void {
   strukBelanja.forEach((baris) => console.log(baris));
   console.log(`Total Belanja: Rp${totalBelanja}`);
 
+  // Nama pelanggan tetap ditanyakan (opsional)
   const namaPelanggan = readlineSync.question('\nNama Pelanggan: ').trim();
   
-  // Input member diganti menjadi iya/tidak
+  // Input member diganti menjadi iya/tidak (Sederhana, tanpa simpan ke Map)
   let isMember = false;
   while (true) {
     const statusMember = readlineSync.question('Apakah Member? (iya/tidak): ').trim().toLowerCase();
@@ -266,16 +261,15 @@ function fungsiTransaksi(): void {
     console.log('  [!] Ketik "iya" atau "tidak".');
   }
 
-  if (isMember === true) {
-    memberMap.set(namaPelanggan, true);
-  }
-
+  // Hitung Diskon Berdasarkan Total Belanja
   let persenDiskon = 0;
   if (totalBelanja >= 500000) persenDiskon = 10;
   else if (totalBelanja >= 250000) persenDiskon = 5;
 
+  // Tambahan Diskon Jika Member
   if (isMember === true) {
     persenDiskon += 5; 
+    console.log(`(Dapat tambahan diskon member 5%)`);
   }
 
   const potongan = (totalBelanja * persenDiskon) / 100;
@@ -332,4 +326,3 @@ function main(): void {
 
 // Jalankan program
 main();
-//Source
